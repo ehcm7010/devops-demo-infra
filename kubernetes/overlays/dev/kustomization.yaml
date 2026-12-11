@@ -13,3 +13,6 @@ images:
   - name: devops-demo-app
     newName: ghcr.io/ehcm7010/devops-demo-app
     digest: sha256:9fad147c58b1d6edfbce017ae73210b50a7754bd840910bf8d1d0b0061e4e25c
+replicas:
+  - name: app
+    count: 2
