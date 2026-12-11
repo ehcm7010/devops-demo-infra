@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+k3d cluster create demo --agents 1 -p "8080:80@loadbalancer"
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl -n argocd rollout status deployment/argocd-server --timeout=180s
+kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=180s
+kubectl apply -f "$(dirname "$0")/../argocd/demo-app.yaml"
+echo "Esperando a que Argo CD despliegue la app..."
+until kubectl -n dev rollout status deployment/app --timeout=10s 2>/dev/null; do sleep 5; done
+kubectl -n dev get pods
