@@ -1,0 +1,31 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: app-slo
+  namespace: dev
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: app-sli
+      rules:
+        - record: app:availability:ratio_rate5m
+          expr: sum(rate(http_requests_total{namespace="dev",status!="5xx"}[5m])) / sum(rate(http_requests_total{namespace="dev"}[5m]))
+        - record: app:latency_p95:seconds_5m
+          expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="dev"}[5m])))
+    - name: app-slo-alerts
+      rules:
+        - alert: AppErrorRateHigh
+          expr: (1 - app:availability:ratio_rate5m) > 0.01
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Tasa de error de la app mayor al 1 %"
+        - alert: AppLatencyHigh
+          expr: app:latency_p95:seconds_5m > 0.3
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Latencia p95 de la app mayor a 300 ms"
