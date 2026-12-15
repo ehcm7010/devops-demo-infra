@@ -24,5 +24,6 @@ helm upgrade --install alloy grafana/alloy \
   --version "${ALLOY_CHART_VERSION}" -n monitoring \
   -f observability/alloy-values.yaml --wait --timeout 5m
 kubectl apply -f observability/loki-datasource.yaml
+kubectl apply --server-side -f observability/app-dashboard.yaml
 
 kubectl -n monitoring get pods

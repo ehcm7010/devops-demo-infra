@@ -1,0 +1,7 @@
+{"title":"App overview","uid":"app-overview","schemaVersion":39,"version":1,"time":{"from":"now-30m","to":"now"},"refresh":"30s","panels":[
+{"id":1,"type":"stat","title":"Disponibilidad (5m)","gridPos":{"x":0,"y":0,"w":6,"h":5},"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"percentunit","min":0,"max":1},"overrides":[]},"targets":[{"refId":"A","expr":"app:availability:ratio_rate5m"}]},
+{"id":2,"type":"stat","title":"Latencia p95 (5m)","gridPos":{"x":6,"y":0,"w":6,"h":5},"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"s"},"overrides":[]},"targets":[{"refId":"A","expr":"app:latency_p95:seconds_5m"}]},
+{"id":3,"type":"timeseries","title":"Peticiones por segundo","gridPos":{"x":12,"y":0,"w":12,"h":5},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"refId":"A","expr":"sum by (status) (rate(http_requests_total{namespace=\"dev\"}[5m]))","legendFormat":"{{status}}"}]},
+{"id":4,"type":"timeseries","title":"Errores 404 en logs (por segundo)","gridPos":{"x":0,"y":5,"w":24,"h":6},"datasource":{"type":"loki","uid":"loki"},"targets":[{"refId":"A","expr":"sum(rate({namespace=\"dev\"} |= \" 404 \" [5m]))"}]},
+{"id":5,"type":"logs","title":"Logs de la app","gridPos":{"x":0,"y":11,"w":24,"h":10},"datasource":{"type":"loki","uid":"loki"},"targets":[{"refId":"A","expr":"{namespace=\"dev\"}"}]}
+]}
