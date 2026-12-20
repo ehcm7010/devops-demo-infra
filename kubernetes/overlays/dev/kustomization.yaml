@@ -12,7 +12,7 @@ secretGenerator:
 images:
   - name: devops-demo-app
     newName: ghcr.io/ehcm7010/devops-demo-app
-    digest: sha256:de5f75d8d0835bf01cecbb85bf777afc7bef469feb707bf78fd04ee50e65a0fd
+    digest: sha256:11ab77af5f2d606b80c8630c8e3f14f663f9afda41c00b1777a7244ef1fedd33
 replicas:
   - name: app
     count: 2
