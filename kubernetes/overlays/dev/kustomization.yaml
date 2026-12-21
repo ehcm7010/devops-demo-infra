@@ -16,3 +16,11 @@ images:
 replicas:
   - name: app
     count: 2
+patches:
+  - target:
+      kind: Ingress
+      name: app
+    patch: |-
+      - op: add
+        path: /spec/rules/0/host
+        value: dev.localhost
