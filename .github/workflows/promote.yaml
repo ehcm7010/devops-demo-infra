@@ -1,0 +1,48 @@
+name: Promover imagen
+
+on:
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: Ambiente destino
+        required: true
+        type: choice
+        options: [staging, prod]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: promover-${{ inputs.destino }}
+
+jobs:
+  promover:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Promover y abrir PR
+        env:
+          DESTINO: ${{ inputs.destino }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$DESTINO" in
+            staging) ORIGEN=dev ;;
+            prod) ORIGEN=staging ;;
+            *) exit 1 ;;
+          esac
+          bash scripts/promote.sh "$ORIGEN" "$DESTINO"
+          if git diff --quiet; then
+            echo "Nada que promover"
+            exit 0
+          fi
+          RAMA="promover/${DESTINO}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMA"
+          git commit -am "Promover imagen de ${ORIGEN} a ${DESTINO}"
+          git push -u origin "$RAMA"
+          gh pr create --base main --head "$RAMA" \
+            --title "Promover imagen de ${ORIGEN} a ${DESTINO}" \
+            --body "Generado por el workflow. Revisa que el digest coincida con el de ${ORIGEN}."
