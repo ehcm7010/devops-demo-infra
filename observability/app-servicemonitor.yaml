@@ -2,8 +2,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: app
-  namespace: dev
+  namespace: monitoring
 spec:
+  namespaceSelector:
+    matchNames: [dev, staging, prod]
   selector:
     matchLabels:
       app: app
