@@ -3,12 +3,8 @@ kind: Kustomization
 namespace: dev
 resources:
   - namespace.yaml
+  - db-sealedsecret.yaml
   - ../../base
-secretGenerator:
-  - name: db-credentials
-    literals:
-      - POSTGRES_USER=demo
-      - POSTGRES_PASSWORD=demo
 images:
   - name: devops-demo-app
     newName: ghcr.io/ehcm7010/devops-demo-app
